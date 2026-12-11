@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Isolation Forest Anomaly Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <h1>Anomaly Explorer</h1>
+    <p class="lede">Find the points that don't fit. Isolation Forest scores every row by how quickly random splits isolate it.</p>
+
+    <section>
+      <h2>Data</h2>
+      <div id="sample-list" class="sample-list" role="radiogroup" aria-label="Example datasets"></div>
+      <label id="dropzone" class="dropzone" for="file-input">
+        <span><strong>Upload a CSV</strong> or drop it here</span>
+        <small>Up to 5 MB and 50,000 rows. Numeric columns are used.</small>
+      </label>
+      <input id="file-input" type="file" accept=".csv,text/csv" hidden>
+      <p class="source">Showing: <span id="source-name">nothing yet</span></p>
+    </section>
+
+    <section>
+      <h2>Model</h2>
+      <div class="control">
+        <label for="contamination">Expected share of anomalies <output id="contamination-value">5.0%</output></label>
+        <input id="contamination" type="range" min="0.005" max="0.5" step="0.005" value="0.05">
+        <small>Higher flags more points.</small>
+      </div>
+      <div class="control">
+        <label for="n_estimators">Number of trees <output id="n_estimators-value">100</output></label>
+        <input id="n_estimators" type="range" min="10" max="500" step="10" value="100">
+        <small>More trees give steadier scores but run slower.</small>
+      </div>
+    </section>
+
+    <section id="columns-section" hidden>
+      <h2>Columns</h2>
+      <fieldset class="control">
+        <legend>Used by the model</legend>
+        <div id="feature-list" class="chips"></div>
+      </fieldset>
+      <div class="axes">
+        <div class="control"><label for="x-axis">Chart X</label><select id="x-axis"></select></div>
+        <div class="control"><label for="y-axis">Chart Y</label><select id="y-axis"></select></div>
+      </div>
+    </section>
+
+    <details class="help" open>
+      <summary>How to use</summary>
+      <ol>
+        <li>Pick an example or upload your own CSV.</li>
+        <li>Drag the sliders. The chart updates as you go.</li>
+        <li>Red points are flagged. Hover one to see its score.</li>
+        <li>Choose which columns the model uses and which two to plot.</li>
+      </ol>
+    </details>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <p id="summary" class="summary">Choose a dataset to begin.</p>
+      <div class="actions">
+        <span id="status" class="status" role="status" aria-live="polite"></span>
+        <button id="download-btn" type="button" disabled>Download results (CSV)</button>
+      </div>
+    </div>
+
+    <div id="scatter" class="plot plot-main"></div>
+
+    <div class="lower">
+      <div>
+        <h3>Anomaly score distribution</h3>
+        <p class="hint">Points to the right of the dashed line are flagged. A higher score means the point was isolated in fewer splits.</p>
+        <div id="hist" class="plot plot-small"></div>
+      </div>
+      <div>
+        <h3>Most anomalous rows</h3>
+        <div class="table-wrap"><table id="top-table"></table></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
